@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Theo dõi độ ẩm đất (Hydrogel / Soil Moisture)</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --ok: #22c55e;
+      --dry: #f97316;
+      --wet: #38bdf8;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; display: grid; gap: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    h1 { margin: 0 0 6px; font-size: 1.4rem; }
+    p.sub { margin: 0; color: var(--muted); font-size: 0.92rem; }
+    .value { font-size: 2.6rem; font-weight: 700; margin: 8px 0; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-top: 10px; }
+    input, select, button {
+      width: 100%;
+      margin-top: 6px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    button { cursor: pointer; background: #2563eb; border: none; font-weight: 600; }
+    button.secondary { background: #334155; }
+    .row { display: flex; gap: 8px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Giám sát độ ẩm đất trộn viên hút ẩm</h1>
+      <p class="sub">Hỗ trợ hiệu chỉnh Dry/Wet (ADC), bộ lọc trung bình trượt và chế độ mô phỏng để chạy trên GitHub Pages.</p>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="sub">Độ ẩm sau lọc trung bình</div>
+        <div class="value" id="moistureValue">--%</div>
+        <span class="badge" id="statusBadge" style="background:#334155;">Đang chờ</span>
+        <div class="sub" style="margin-top:10px;" id="rawInfo">ADC thô: -- | Cửa sổ lọc: --</div>
+        <div class="row">
+          <button id="toggleSimBtn">Tạm dừng mô phỏng</button>
+          <button class="secondary" id="waterBtn">Tưới thử (+15%)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sub">Hiệu chỉnh cảm biến (Capacitive)</div>
+        <label>Mốc khô (Dry ADC - 0%)</label>
+        <input type="number" id="dryAdc" value="3100" />
+        <label>Mốc ướt (Wet ADC - 100%)</label>
+        <input type="number" id="wetAdc" value="1350" />
+        <label>Số mẫu lọc trung bình (tránh nhiễu hạt hút ẩm)</label>
+        <select id="windowSize">
+          <option value="1">1 mẫu (không lọc)</option>
+          <option value="5">5 mẫu</option>
+          <option value="10" selected>10 mẫu</option>
+          <option value="20">20 mẫu</option>
+        </select>
+        <button class="secondary" id="saveCalBtn">Lưu cấu hình</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <canvas id="moistureChart" height="110"></canvas>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
